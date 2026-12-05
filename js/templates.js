@@ -72,12 +72,19 @@ function generatorModal(onDone){
  * Chạy khi mở app và sau mỗi lần tải dữ liệu từ máy chủ: nếu ngân hàng chưa có bộ câu mẫu
  * phiên bản mới thì bổ sung (không trùng, không xoá câu của giáo viên). */
 const SeedSync = {
-  VER: 5, PER: 3,
+  VER: 9, PER: 3,
+  FIX: ['Chiến tranh lạnh','giải tán Đảng','nước giải khát','lên men rượu, sữa chua','điều khiển xe máy và luôn đội','công suất lớn nhất nước ta'],
+  fixOld(d){ const built={}; [typeof SEED2!=='undefined'&&SEED2,typeof SEED3!=='undefined'&&SEED3,typeof SEED4!=='undefined'&&SEED4].forEach(S=>{ if(S) try{ S.build().forEach(q=>built[q.seedKey]=q); }catch(e){} });
+    let n=0; d.questions.forEach(q=>{ const b=q.seedKey&&built[q.seedKey]; if(!b) return; const j=JSON.stringify([q.content,q.options,q.statements,q.answer]); if(!this.FIX.some(m=>j.includes(m))) return; if(j===JSON.stringify([b.content,b.options,b.statements,b.answer])) return;
+      ['content','options','statements','answer','explain','params','cond','figure'].forEach(k=>{ if(b[k]!==undefined) q[k]=b[k]; }); n++; }); return n; },
   ensure(d,force){ d.settings=d.settings||{}; const first=(d.settings.seedDone||0)<this.VER; if(!force&&!first) return 0;
+    if((d.settings.seedDone||0)<8) this.fixOld(d);
+    if((d.settings.seedDone||0)<9 && typeof GEN!=='undefined'){ try{ const fresh={}; GEN.bankItems().forEach(q=>fresh[q.seedKey]=q); const bad=/\+\s*-\s*\d|-\s*-\s*\d|\d,\d{4,}|số liệu giả định|ấm siêu tốc công suất|Thái Bình\|\||Ninh Thuận/; d.questions.forEach(q=>{ const f=q.seedKey&&fresh[q.seedKey]; if(!f) return; const j=JSON.stringify([q.content,q.options,q.statements]); if(!bad.test(j)) return; ['content','options','statements','answer','explain','figure','level','topic'].forEach(k=>{ if(f[k]!==undefined) q[k]=f[k]; }); }); }catch(e){} }
     const have=new Set(d.questions.map(q=>q.seedKey).filter(Boolean)); let n=0; const now=Date.now();
     const norm=q=>String((q.content||'')+'¦'+JSON.stringify(q.options||q.statements||'')).replace(/<[^>]+>|\$|\\[a-z]+|[{}\s.,:;!?()"'\[\]¦]/gi,'').toLowerCase();
     const seen=new Set(d.questions.map(q=>q.type+'|'+norm(q)));
     const put=q=>{ const k=q.type+'|'+norm(q); if(have.has(q.seedKey)||seen.has(k)) return; q.id=q.id||('q_'+q.seedKey); d.questions.push(q); have.add(q.seedKey); seen.add(k); n++; };
+    if(typeof GEN!=='undefined') GEN.bankItems().forEach(q=>{ if(!have.has(q.seedKey)){ d.questions.push(q); have.add(q.seedKey); n++; } });
     if(typeof SEED4!=='undefined') SEED4.build().forEach(put);
     if(typeof SEED3!=='undefined') SEED3.build().forEach(put);
     if(typeof SEED2!=='undefined') SEED2.build().forEach(put);

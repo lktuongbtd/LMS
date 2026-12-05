@@ -167,7 +167,7 @@ const SEED2 = {
     mc('van',12,'Viết đoạn văn nghị luận','TH','Thao tác lập luận dùng lí lẽ, dẫn chứng để bác bỏ một ý kiến sai được gọi là',['bác bỏ','so sánh','phân tích','bình luận'],0);
     /* ================= LỊCH SỬ 12 ================= */
     mc('su',12,'Thế giới sau năm 1945','NB','Hội nghị Ianta (2/1945) có sự tham gia của nguyên thủ ba nước',['Liên Xô, Mỹ, Anh','Liên Xô, Mỹ, Pháp','Mỹ, Anh, Pháp','Liên Xô, Anh, Trung Quốc'],0);
-    mc('su',12,'Thế giới sau năm 1945','NB','Chiến tranh lạnh chấm dứt vào năm',['1989','1975','1991','2001'],0);
+    mc('su',12,'Thế giới sau năm 1945','NB','Tại cuộc gặp không chính thức ở đảo Man-ta, Mỹ và Liên Xô tuyên bố chấm dứt Chiến tranh lạnh vào năm',['1989','1975','1985','2001'],0);
     mc('su',12,'Thế giới sau năm 1945','NB','Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập ngày 8/8/1967 tại',['Băng Cốc (Thái Lan)','Gia-các-ta (In-đô-nê-xi-a)','Ma-ni-la (Phi-líp-pin)','Hà Nội (Việt Nam)'],0);
     mc('su',12,'Cách mạng tháng Tám năm 1945','NB','Khởi nghĩa giành chính quyền ở Hà Nội thắng lợi ngày',['19/8/1945','23/8/1945','25/8/1945','2/9/1945'],0);
     mc('su',12,'Cách mạng tháng Tám năm 1945','VD','Bài học kinh nghiệm nổi bật của Cách mạng tháng Tám năm 1945 còn nguyên giá trị đến nay là',['chớp đúng thời cơ, kết hợp sức mạnh dân tộc và thời đại','chỉ dựa vào lực lượng vũ trang','dựa hoàn toàn vào sự giúp đỡ từ bên ngoài','tiến hành khởi nghĩa ở nông thôn trước'],0);
@@ -187,7 +187,7 @@ const SEED2 = {
     mc('dia',12,'Địa lí tự nhiên Việt Nam','NB','Loại đất chiếm diện tích lớn nhất ở vùng đồi núi nước ta là',['đất feralit','đất phù sa','đất phèn','đất mặn'],0);
     mc('dia',12,'Địa lí tự nhiên Việt Nam','TH','Mùa mưa ở Nam Bộ thường kéo dài từ',['tháng 5 đến tháng 10','tháng 11 đến tháng 4','tháng 1 đến tháng 6','tháng 9 đến tháng 12'],0);
     mc('dia',12,'Địa lí các vùng kinh tế','VD','Nguyên nhân chủ yếu gây xâm nhập mặn sâu vào Đồng bằng sông Cửu Long trong mùa khô là',['lượng nước sông giảm, địa hình thấp, giáp biển','mưa nhiều, lũ lớn','địa hình cao, dốc','rừng ngập mặn phát triển mạnh'],0);
-    mc('dia',12,'Địa lí các ngành kinh tế','NB','Nhà máy thuỷ điện có công suất lớn nhất nước ta hiện nay là',['Sơn La','Hoà Bình','Trị An','Yaly'],0);
+    mc('dia',12,'Địa lí các ngành kinh tế','NB','Nhà máy thuỷ điện Sơn La và Hoà Bình đều được xây dựng trên dòng sông',['sông Đà','sông Hồng','sông Mã','sông Đồng Nai'],0);
     mc('dia',12,'Địa lí các ngành kinh tế','TH','Ngành công nghiệp chế biến lương thực, thực phẩm phát triển mạnh chủ yếu nhờ',['nguồn nguyên liệu tại chỗ phong phú','nguồn vốn nước ngoài lớn','công nghệ hiện đại hàng đầu','thị trường xuất khẩu duy nhất'],0);
     mc('dia',12,'Địa lí các vùng kinh tế','NB','Vùng có diện tích nuôi trồng thuỷ sản lớn nhất nước ta là',['Đồng bằng sông Cửu Long','Đồng bằng sông Hồng','Bắc Trung Bộ','Tây Nguyên'],0);
     mc('dia',12,'Địa lí các vùng kinh tế','TH','Vùng có ngành khai thác dầu khí phát triển mạnh nhất nước ta là',['Đông Nam Bộ','Đồng bằng sông Hồng','Tây Nguyên','Bắc Trung Bộ'],0);

@@ -186,13 +186,13 @@ const SEED4 = {
     at('hoa',10,1,'Bài 6.');
     mc('TH','Trong một chu kì, theo chiều tăng của điện tích hạt nhân, bán kính nguyên tử nói chung',['giảm dần','tăng dần','không đổi','tăng rồi giảm'],0);
     at('hoa',10,5,'Bài 19.');
-    tf('TH','Trong đời sống, người ta thường:',['Đập nhỏ than để than cháy nhanh hơn.','Bảo quản thực phẩm trong tủ lạnh để làm chậm quá trình ôi thiu.','Dùng men để tăng tốc độ lên men rượu, sữa chua.','Tăng nhiệt độ để làm chậm phản ứng.'],'ĐĐĐS',{});
+    tf('TH','Trong đời sống, người ta thường:',['Đập nhỏ than để than cháy nhanh hơn.','Bảo quản thực phẩm trong tủ lạnh để làm chậm quá trình ôi thiu.','Dùng men để tăng tốc độ lên men bánh mì, sữa chua.','Tăng nhiệt độ để làm chậm phản ứng.'],'ĐĐĐS',{});
     at('hoa',10,6,'Bài 22.');
     mc('NB','Muối ăn có công thức hoá học là',['NaCl','KCl','NaF','CaCl₂'],0);
     at('hoa',11,1,'Bài 8.');
     tf('TH','Về sulfuric acid đặc:',['Có tính háo nước mạnh.','Khi pha loãng phải rót từ từ acid vào nước.','Làm than hoá đường saccharose.','Không phản ứng với Cu.'],'ĐĐĐS',{});
     at('hoa',11,4,'Bài 20.');
-    sa('VD','Một chai nước giải khát có thể tích ${V}$ mL chứa ethanol với độ cồn $5^\\circ$. Tính thể tích ethanol nguyên chất trong chai (mL).','{=V*5/100}',{p:'V=[330,500,650]',ex:'Độ cồn là số mL ethanol trong 100 mL dung dịch.'});
+    sa('VD','Một chai dung dịch rửa tay khô có thể tích ${V}$ mL, độ cồn $70^\\circ$. Tính thể tích ethanol nguyên chất trong chai (mL).','{=V*70/100}',{p:'V=[100,250,500]',ex:'Độ cồn là số mL ethanol trong 100 mL dung dịch.'});
     at('hoa',12,0,'Bài 2.');
     mc('TH','Xà phòng được sản xuất bằng cách đun chất béo với',['dung dịch NaOH','dung dịch HCl','nước cất','dung dịch NaCl'],0);
     at('hoa',12,4,'Bài 16.');
@@ -236,7 +236,7 @@ const SEED4 = {
 
     /* =============================== LỊCH SỬ =============================== */
     at('su',12,1,'Bài 6.');
-    mc('NB','Ngày 2-9-1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đã',['đọc Tuyên ngôn Độc lập','phát động Toàn quốc kháng chiến','kí Hiệp định Sơ bộ','tuyên bố giải tán Đảng'],0);
+    mc('NB','Ngày 2-9-1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đã',['đọc Tuyên ngôn Độc lập','phát động Toàn quốc kháng chiến','kí Hiệp định Sơ bộ','thành lập Mặt trận Việt Minh'],0);
     at('su',12,2,'Bài 7.');
     sa('NB','Chiến dịch Điện Biên Phủ kết thúc thắng lợi vào ngày 7-5 năm nào?','1954');
     tf('TH','Về cuộc kháng chiến chống thực dân Pháp (1945–1954):',['Đường lối kháng chiến là toàn dân, toàn diện, trường kì, tự lực cánh sinh.','Chiến thắng Điện Biên Phủ góp phần buộc Pháp kí Hiệp định Giơ-ne-vơ.','Hiệp định Giơ-ne-vơ được kí năm 1954.','Kháng chiến kết thúc bằng Hiệp định Pa-ri.'],'ĐĐĐS',{});
@@ -256,7 +256,7 @@ const SEED4 = {
     at('gdktpl',12,4,'Bài 11.');
     tf('TH','Theo Luật Hôn nhân và gia đình năm 2014:',['Nam từ đủ 20 tuổi trở lên được kết hôn.','Nữ từ đủ 18 tuổi trở lên được kết hôn.','Vợ chồng bình đẳng với nhau về mọi mặt trong gia đình.','Cha mẹ được quyền ép buộc con kết hôn.'],'ĐĐĐS',{});
     at('gdktpl',10,4,'Bài 13.');
-    mc('TH','Bạn T (17 tuổi) điều khiển xe máy và luôn đội mũ bảo hiểm, đi đúng làn đường. Bạn T đã',['tuân thủ và thi hành pháp luật','áp dụng pháp luật','vi phạm pháp luật','sử dụng pháp luật sai mục đích'],0);
+    mc('TH','Bạn T (17 tuổi) đi xe đạp điện đến trường, luôn đội mũ bảo hiểm và đi đúng làn đường. Bạn T đã',['tuân thủ và thi hành pháp luật','áp dụng pháp luật','vi phạm pháp luật','sử dụng pháp luật sai mục đích'],0);
     tf('VD','Tình huống: Anh H uống rượu tại đám cưới rồi định tự lái xe máy về nhà.',['Pháp luật Việt Nam nghiêm cấm điều khiển phương tiện giao thông khi trong máu hoặc hơi thở có nồng độ cồn.','Nếu bị kiểm tra phát hiện, anh H có thể bị xử phạt hành chính.','Bạn bè nên khuyên anh H đi taxi hoặc nhờ người khác chở.','Chỉ cần đi chậm thì được phép lái xe sau khi uống rượu.'],'ĐĐĐS',{});
     at('gdktpl',12,4,'Bài 8.');
     es('VD','Tình huống: Chị M mở cửa hàng bán quần áo trực tuyến nhưng không đăng kí kinh doanh và không kê khai nộp thuế. Em hãy nhận xét hành vi của chị M và cho lời khuyên.','Hành vi chưa thực hiện đúng nghĩa vụ của công dân trong kinh doanh: phải đăng kí kinh doanh (khi thuộc diện phải đăng kí) và kê khai, nộp thuế theo quy định (0,5đ). Lời khuyên: chị M cần tìm hiểu quy định, đăng kí và kê khai thuế đầy đủ để kinh doanh hợp pháp, tránh bị xử phạt (0,5đ).',1);

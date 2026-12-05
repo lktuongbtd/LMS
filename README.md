@@ -6,6 +6,13 @@ Web app LMS chạy hoàn toàn trên **GitHub Pages** (không cần máy chủ t
 
 ---
 
+
+## Phiên bản 3.4 (12/2026)
+- Thêm 69 mẫu câu hỏi mới (≈ +15 000 câu mỗi khối 10, 11, 12): Toán, Lí, Hoá, Sinh, Địa, Tin, Công nghệ, GDKT&PL, Ngữ văn, Tiếng Anh – ưu tiên bài toán thực tiễn, tình huống pháp luật, kĩ năng ngôn ngữ.
+- Rà soát nội dung: dùng tên tỉnh/thành theo Nghị quyết 202/2025/QH15 (34 đơn vị); số liệu giả định không gắn với tên quốc gia/vùng thật; bỏ nội dung dễ gây tranh cãi; thiết bị điện gắn công suất – thời gian dùng thực tế.
+- Bộ máy sinh câu: tự chuẩn hoá dấu trong công thức (x+-3 → x-3), tự thêm yêu cầu làm tròn khi kết quả lẻ, loại phương án nhiễu 0.
+- Tự cập nhật các câu cũ đã lưu trong ngân hàng (SeedSync v9).
+
 ## 1. Chức năng
 
 | Nhóm | Chức năng |
@@ -207,3 +214,21 @@ Dữ liệu (lớp, tài khoản, ngân hàng, đề, bài nộp) **không nằm
 ### Bản 3.1 – Bộ câu hỏi thực tiễn & nút “📥 Nạp bộ câu mới”
 - `js/bank4.js`: 206 câu mới (Toán 88 câu, phần lớn là câu tham số; 10 môn còn lại 118 câu), đủ 4 loại và 4 mức (NB–TH–VD–VDC), trọng tâm bài toán thực tiễn, tình huống pháp luật, đời sống, môi trường.
 - Ngân hàng → **📥 Nạp bộ câu mới**: nạp các bộ câu mẫu còn thiếu, tự bỏ qua câu trùng nội dung, rồi đẩy lên máy chủ. Lần đầu admin đăng nhập bản mới, hệ thống cũng tự nạp.
+
+### Bản 3.2 – Bộ sinh câu tự động & ôn lí thuyết các môn
+- `js/gen-facts.js`: kho kiến thức theo chương (10 môn × lớp 10–12). Mỗi dòng `lớp|chương|nhóm|nội dung|đáp án|bài` – thêm dòng là hệ thống tự sinh thêm câu và bài ôn lí thuyết.
+- `js/gen.js`: 472 bộ sinh câu (TN nhiều lựa chọn, “phát biểu đúng”, Đúng/Sai 4 ý, trả lời ngắn, tự luận Ngữ văn) gồm cả câu tính toán có hình: đồ thị v–t, mạch điện, ô nguyên tố, bảng Punnett, chuỗi thức ăn, biểu đồ Địa lí, trục thời gian Lịch sử, đoạn code Python…
+- Mỗi bộ sinh là một “câu gốc 🎲” trong ngân hàng; khi ra đề / luyện tập / Xưởng sinh câu, mỗi lần tạo một câu khác. Ước lượng mỗi môn sinh được từ khoảng 2 400 đến hơn 12 000 câu khác nhau (Ngân hàng → 📊 Thống kê kho).
+- Tạo đề tự loại câu trùng nội dung; nếu một chương thiếu loại câu sẽ lấy bổ sung từ chương khác cùng lớp (có ghi chú).
+- Ôn lí thuyết: các chương chưa có bài được tự dựng “Kiến thức cần nhớ” từ kho kiến thức (lớp 10, 11, 12 mọi môn).
+
+### Bản 3.3 – Kho câu gấp ~3 lần, xuất trình chiếu / Beamer / LaTeX ex_test, giao diện mới
+- `js/gen-tpl-data.js` + `js/gen-tpl.js`: **bộ máy “mẫu bài toán”** – 383 mẫu thực tiễn và tư duy (nhiều mẫu dùng cho cả 3 khối) (bối cảnh Việt Nam và quốc tế: tàu Shinkansen, thuỷ điện Hoà Bình – Itaipu, động đất Nhật Bản, Bayes xét nghiệm, tỉ giá, lạm phát, CPTPP…). Mỗi mẫu tự sinh câu trả lời ngắn, trắc nghiệm (phương án nhiễu theo lỗi sai thường gặp) và Đúng/Sai 4 ý cùng tình huống; có mẫu sắp xếp trình tự sự kiện, sớm nhất/muộn nhất, đoạn code Python, biểu đồ.
+- Tổng cộng 1 517 bộ sinh câu; mỗi môn sinh được khoảng gấp 3 lần bản 3.2 (Ngân hàng → 📊 Thống kê kho).
+- Thêm mẫu mới: mở `gen-tpl-data.js`, viết theo cú pháp ở đầu `gen-tpl.js` (V: biến, Q: câu hỏi, A: đáp án, W: nhiễu, E: lời giải, I/S: Đúng/Sai).
+- **Xuất** (Đề thi → ⬇ Xuất; Ngân hàng → 📘 Đề cương · Chuyên đề):
+  - Chuyên đề: lí thuyết – ví dụ mẫu có lời giải – bài tập tự luyện – đáp án (Word / In PDF).
+  - 🎞 Trình chiếu HTML: một tệp mở bằng trình duyệt; → hiện đáp án rồi sang câu, F toàn màn hình, đồng hồ đếm giờ từng câu.
+  - 📽 Beamer (.zip): tệp .tex 16:9 kèm hình, đáp án hiện ở bước bấm thứ hai.
+  - 📐 LaTeX ex_test (.zip): đầy đủ \choice, \choiceTF, \shortans, \loigiai, kèm thư mục hình.
+- **Giao diện**: bảng màu mới, mỗi môn một màu (cây chương trình, thẻ câu hỏi, Ôn lí thuyết, bảng điều khiển), nút 🌓 chuyển sáng/tối.

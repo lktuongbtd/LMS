@@ -13,7 +13,7 @@
  */
 const WRITE_KEY = '2028Btd@TtLMS2029'; // khoá ghi của trường
 const CHUNK = 45000;
-const VERSION = '3.0';
+const VERSION = '3.1';
 
 /* Lấy bảng tính chứa dữ liệu: dùng được cả khi script gắn với Google Sheet lẫn script tạo riêng ở script.google.com
    (khi tạo riêng, lần đầu sẽ tự tạo file Google Sheet "LMS LKT – Dữ liệu" trong Drive và ghi nhớ) */
@@ -37,18 +37,35 @@ function sh_(name, header) {
 function out_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ---------- Kho dữ liệu chung (chia nhỏ vì mỗi ô tối đa 50.000 ký tự) ---------- */
+// Mỗi ô được thêm ký tự '~' ở đầu: tránh Google Sheets tự xoá dấu nháy ' hoặc hiểu =,+,- là công thức.
 function loadDb_() {
   const s = sh_('db');
   const n = s.getLastRow();
   if (!n) return null;
-  return s.getRange(1, 1, n, 1).getValues().map(r => r[0]).join('');
+  const v = s.getRange(1, 1, n, 1).getDisplayValues().map(r => String(r[0]));
+  if (v[0] === 'LKTv3') return v.slice(1).map(x => x.charAt(0) === '~' ? x.slice(1) : x).join('');
+  return repairLegacy_(v); // dữ liệu kiểu cũ
+}
+// Dữ liệu kiểu cũ: Google Sheets có thể đã xoá dấu ' ở đầu một số ô → thử chèn lại để khôi phục.
+function repairLegacy_(v) {
+  const raw = v.join('');
+  try { JSON.parse(raw); return raw; } catch (e) {}
+  const n = v.length; if (n > 13) return raw;
+  for (let mask = 1; mask < (1 << (n - 1)); mask++) {
+    let t = v[0];
+    for (let i = 1; i < n; i++) t += ((mask >> (i - 1)) & 1 ? "'" : '') + v[i];
+    try { JSON.parse(t); console.log('Đã khôi phục dữ liệu cũ (chèn lại dấu nháy).'); return t; } catch (e) {}
+  }
+  return raw;
 }
 function saveDb_(json) {
   const s = sh_('db');
   s.clear();
-  const rows = [];
-  for (let i = 0; i < json.length; i += CHUNK) rows.push([json.slice(i, i + CHUNK)]);
-  if (rows.length) s.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
+  const rows = [['LKTv3']];
+  for (let i = 0; i < json.length; i += CHUNK) rows.push(['~' + json.slice(i, i + CHUNK)]);
+  s.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
+  SpreadsheetApp.flush();
+  const back = loadDb_(); if (back !== json) throw new Error('Kiểm tra sau khi ghi không khớp (' + (back ? back.length : 0) + '/' + json.length + ')');
 }
 function pwOverrides_() {
   const s = sh_('pw', ['uid', 'hash', 'at']);
@@ -58,7 +75,8 @@ function pwOverrides_() {
 }
 function dbWithPw_() {
   const raw = loadDb_(); if (!raw) return null;
-  const db = JSON.parse(raw); const ov = pwOverrides_();
+  let db; try { db = JSON.parse(raw); } catch (err) { console.warn('Dữ liệu cũ bị hỏng, sẽ được ghi đè: ' + err); return null; }
+  const ov = pwOverrides_();
   (db.users || []).forEach(u => { const o = ov[u.id]; if (o && o.at > (u.pwAt || u.createdAt || 0)) { u.pw = o.hash; delete u.initPw; } });
   return db;
 }

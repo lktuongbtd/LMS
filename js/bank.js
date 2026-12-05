@@ -11,18 +11,20 @@ const GRADES = [10,11,12];
 const S_MCQ_TF_SA = (a,c,pt3)=>[{type:'mcq',n:a,pt:.25},{type:'tf',n:4,pt:1},{type:'short',n:c,pt:pt3}];
 const SUBJECTS = {
   toan:{name:'Toán',icon:'📐',color:'#4f46e5',duration:90,struct:S_MCQ_TF_SA(12,6,.5)},
-  li:{name:'Vật lí',icon:'⚛️',color:'#0891b2',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
-  hoa:{name:'Hoá học',icon:'🧪',color:'#059669',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
+  li:{name:'Vật lí',icon:'⚛️',color:'#2563eb',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
+  hoa:{name:'Hoá học',icon:'🧪',color:'#0d9488',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
   sinh:{name:'Sinh học',icon:'🧬',color:'#16a34a',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
   dia:{name:'Địa lí',icon:'🌏',color:'#ca8a04',duration:50,struct:S_MCQ_TF_SA(18,6,.25)},
-  su:{name:'Lịch sử',icon:'📜',color:'#b45309',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
+  su:{name:'Lịch sử',icon:'📜',color:'#ea580c',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
   gdktpl:{name:'GD Kinh tế & Pháp luật',icon:'⚖️',color:'#9333ea',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
-  tin:{name:'Tin học',icon:'💻',color:'#2563eb',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
-  cn:{name:'Công nghệ',icon:'🔧',color:'#64748b',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
+  tin:{name:'Tin học',icon:'💻',color:'#0891b2',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
+  cn:{name:'Công nghệ',icon:'🔧',color:'#65a30d',duration:50,struct:[{type:'mcq',n:24,pt:.25},{type:'tf',n:4,pt:1}]},
   anh:{name:'Tiếng Anh',icon:'🇬🇧',color:'#dc2626',duration:50,struct:[{type:'mcq',n:40,pt:.25}]},
   van:{name:'Ngữ văn',icon:'📖',color:'#db2777',duration:120,struct:[{type:'essay',n:3,pt:null}]}
 };
 const subjName = s => (SUBJECTS[s]||{}).name||s;
+const sjColor = s => (SUBJECTS[s]||{}).color||'#64748b';
+const sjBadge = (s,g='') => `<span class="badge sj" style="--sj:${sjColor(s)}">${(SUBJECTS[s]||{}).icon||''} ${subjName(s)}${g?' '+g:''}</span>`;
 const subjList = () => Object.entries(SUBJECTS).map(([v,o])=>({v,t:o.name}));
 const PART_TITLE = {
   mcq:(n)=>`PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${n}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.`,
@@ -87,9 +89,12 @@ const Param = {
   tidy(m){ // chuẩn hoá biểu thức sau khi thay số: 1x → x, +- → -, -- → +
     return m.replace(/([=+\-(,;\s{\[|$]|\\left\()1(?=[a-zA-Z(]|\\sqrt|\\pi|\\ln|\\log|\\sin|\\cos)/g,(a,b)=>b)
       .replace(/\+\s*-/g,'-').replace(/-\s*-/g,'+').replace(/-\s*\+/g,'-').replace(/([a-zA-Z)])\^\{1\}/g,'$1').replace(/([a-zA-Z)])\^1(?![\d.,{])/g,'$1'); },
-  has(q){ return !!(q && q.params && String(q.params).trim()); },
+  has(q){ return !!(q && ((q.gen && typeof GEN!=='undefined' && GEN.R[q.gen]) || (q.params && String(q.params).trim()))); },
   instantiate(q,seed){
     if(!this.has(q)) return q;
+    if(q.gen){ const o=GEN.make(q.gen,String(seed)+'|'+q.id)||{}; const r={...q,_seed:seed,content:o.content||q.content,explain:o.explain||'',figure:o.figure||''};
+      if(q.type==='mcq'){ r.options=o.options||q.options; r.answer=o.answer!=null?o.answer:q.answer; } else if(q.type==='tf'){ r.statements=o.statements||q.statements; r.answer=o.answer||q.answer; } else r.answer=o.answer!=null?o.answer:q.answer; if(o.points) r.points=o.points;
+      return r; }
     const params=this.parse(q.params); const rnd=seededRandom(String(seed)+'|'+q.id);
     let vals, tries=0, o;
     do{
@@ -109,7 +114,7 @@ const Param = {
   clones(q,n){ const out=[], seen=new Set(); let k=0;
     while(out.length<n && k<n*20){ const inst=this.instantiate(q, Date.now()+'-'+(k++)+Math.random()); const key=inst.content+'|'+(inst.options||[]).join('|')+'|'+(inst.statements||[]).join('|');
       if(seen.has(key)) continue; seen.add(key);
-      const c={...inst,id:uid('q'),params:'',cond:'',parentId:q.id,createdAt:Date.now()}; delete c._vals; delete c._seed; out.push(c); }
+      const c={...inst,id:uid('q'),params:'',cond:'',parentId:q.id,createdAt:Date.now()}; delete c._vals; delete c._seed; delete c.gen; delete c.seedKey; out.push(c); }
     return out; }
 };
 

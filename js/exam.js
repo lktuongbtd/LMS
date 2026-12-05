@@ -78,19 +78,24 @@ const Exam = {
   lvOk(q,lv){ return q.level===lv||(lv==='VD'&&q.level==='VDC'); },
   candidates(mx,r,t,lv,{bank=''}={}){ return this.pool().filter(q=>q.subject===mx.subject&&+q.grade===+mx.grade&&(!bank||(bank==='_sample'?!q.bankId:q.bankId===bank))&&q.topic===r.topic&&(!r.lesson||q.lesson===r.lesson)&&q.type===t&&(!lv||this.lvOk(q,lv))); },
   buildFromMatrix(mx,{autoClone=true,bank=''}={}){
-    const used=new Set(), ids={mcq:[],tf:[],short:[],essay:[]}, newQ=[], shortages=[];
+    const used=new Set(), ids={mcq:[],tf:[],short:[],essay:[]}, newQ=[], shortages=[]; const seenC=new Set(); const ckey=q=>{ const c=String(q.content).replace(/\s+/g,' '); return q.type+'|'+c+(/^(Phát biểu nào sau đây đúng|Xét tính đúng|Choose the|Đoạn chương trình|Cho đoạn chương trình|Quan sát|Cho biểu đồ|Đồ thị|Hãy sắp xếp|Sự kiện nào sau đây)/.test(c)?'|'+(q.options||[]).slice().sort().join('|')+(q.statements||[]).join('|')+(q.figure||'').length:''); };
     const all=this.pool().filter(q=>q.subject===mx.subject&&+q.grade===+mx.grade&&(!bank||(bank==='_sample'?!q.bankId:q.bankId===bank)));
     const inRow=(q,r)=>q.topic===r.topic&&(!r.lesson||q.lesson===r.lesson);
     mx.rows.forEach(r=>{ PART_ORDER.forEach(t=>MX_LEVELS.forEach(lv=>{
       const need=((r.c[t]||{})[lv])||0; if(!need) return;
       const take=[]; ((r.pick||{})[t+'_'+lv]||[]).forEach(id=>{ const q=DB.get('questions',id); if(q&&!used.has(id)&&take.length<need){ take.push(q); used.add(id); } });
       let cand=shuffle(all.filter(q=>inRow(q,r)&&q.type===t&&this.lvOk(q,lv)&&!used.has(q.id)));
-      cand.slice(0,need-take.length).forEach(q=>{ take.push(q); used.add(q.id); });
+      cand.filter(q=>!seenC.has(ckey(q))).slice(0,need-take.length).forEach(q=>{ take.push(q); used.add(q.id); seenC.add(ckey(q)); });
       let miss=need-take.length;
       if(miss>0&&autoClone){ const par=all.filter(q=>inRow(q,r)&&q.type===t&&this.lvOk(q,lv)&&Param.has(q));
-        let guard=0; while(miss>0&&par.length&&guard++<60){ const cl=Param.clones(par[guard%par.length],1)[0]; if(!cl) break; newQ.push(cl); take.push(cl); used.add(cl.id); miss--; } }
-      if(miss>0&&r.lesson){ const alt=shuffle(all.filter(q=>q.topic===r.topic&&q.type===t&&this.lvOk(q,lv)&&!used.has(q.id))).slice(0,miss); alt.forEach(q=>{take.push(q);used.add(q.id);}); if(alt.length) shortages.push({topic:r.topic+' › '+r.lesson,type:t,level:lv,need:miss,got:alt.length,note:'lấy câu bài khác cùng chương'}); miss-=alt.length; }
-      if(miss>0){ const alt=shuffle(all.filter(q=>q.topic===r.topic&&q.type===t&&!used.has(q.id))).slice(0,miss); alt.forEach(q=>{take.push(q);used.add(q.id);}); if(alt.length) shortages.push({topic:r.topic,type:t,level:lv,need:miss,got:alt.length,note:'thay bằng câu khác mức độ'}); miss-=alt.length; }
+        let guard=0; while(miss>0&&par.length&&guard++<120){ const cl=Param.clones(par[guard%par.length],1)[0]; if(!cl) continue; const key=ckey(cl); if(seenC.has(key)) continue; seenC.add(key); newQ.push(cl); take.push(cl); used.add(cl.id); miss--; } }
+      if(miss>0&&r.lesson){ const alt=shuffle(all.filter(q=>q.topic===r.topic&&q.type===t&&this.lvOk(q,lv)&&!used.has(q.id)&&!seenC.has(ckey(q)))).slice(0,miss); alt.forEach(q=>{take.push(q);used.add(q.id);seenC.add(ckey(q));}); if(alt.length) shortages.push({topic:r.topic+' › '+r.lesson,type:t,level:lv,need:miss,got:alt.length,note:'lấy câu bài khác cùng chương'}); miss-=alt.length; }
+      if(miss>0){ const alt=shuffle(all.filter(q=>q.topic===r.topic&&q.type===t&&!used.has(q.id)&&!seenC.has(ckey(q)))).slice(0,miss); alt.forEach(q=>{take.push(q);used.add(q.id);seenC.add(ckey(q));}); if(alt.length) shortages.push({topic:r.topic,type:t,level:lv,need:miss,got:alt.length,note:'thay bằng câu khác mức độ'}); miss-=alt.length; }
+      if(miss>0){ let got=0; const plain=shuffle(all.filter(q=>q.type===t&&!Param.has(q)&&!used.has(q.id)&&!seenC.has(ckey(q))));
+        for(const q of plain){ if(miss<=0) break; take.push(q); used.add(q.id); seenC.add(ckey(q)); miss--; got++; }
+        const src=autoClone?shuffle(all.filter(q=>q.type===t&&Param.has(q))):[]; let gd=0;
+        while(miss>0&&src.length&&gd++<200){ const cl=Param.clones(src[gd%src.length],1)[0]; if(!cl||seenC.has(ckey(cl))) continue; seenC.add(ckey(cl)); newQ.push(cl); take.push(cl); used.add(cl.id); miss--; got++; }
+        if(got) shortages.push({topic:r.topic,type:t,level:lv,need:got,got,note:'lấy câu từ chương khác cùng lớp'}); }
       if(miss>0) shortages.push({topic:r.topic+(r.lesson?' › '+r.lesson:''),type:t,level:lv,need:miss,got:0,note:'thiếu câu hỏi'});
       ids[t].push(...take.map(q=>q.id));
     })); });
@@ -274,5 +279,5 @@ function qCard(q,{showAnswer=true,actions='',num=''}={}){
   else if(q.type==='tf') b+=`<div style="margin-top:6px">${(q.statements||[]).map((s,i)=>`<div class="tf-row"><b>${'abcd'[i]})</b><div style="flex:1">${s}</div>${showAnswer?`<span class="badge ${q.answer[i]?'ok':'bad'}">${q.answer[i]?'Đúng':'Sai'}</span>`:''}</div>`).join('')}</div>`;
   else if(showAnswer) b+=`<div style="margin-top:6px"><span class="badge ok">Đáp án</span> ${q.type==='essay'?String(q.answer||'').replace(/\n/g,'<br>'):esc(q.answer)}</div>`;
   if(showAnswer&&q.explain) b+=`<div class="muted" style="margin-top:6px"><i>Lời giải:</i> ${q.explain}</div>`;
-  return `<div class="q"><div class="q-head"><span class="badge gray">${subjName(q.subject)} ${q.grade}</span><span class="badge">${QT_NAME[q.type]}</span>${lv}${Param.has(q)?'<span class="badge warn">🎲 Số tương tự</span>':''}${q.parentId?'<span class="badge gray">bản sinh</span>':''}<small class="muted" style="flex:1">${esc(q.lesson||q.topic)}</small>${actions}</div>${b}</div>`;
+  return `<div class="q" style="--sj:${sjColor(q.subject)}"><div class="q-head">${sjBadge(q.subject,q.grade)}<span class="badge">${QT_NAME[q.type]}</span>${lv}${Param.has(q)?'<span class="badge warn">🎲 Số tương tự</span>':''}${q.parentId?'<span class="badge gray">bản sinh</span>':''}<small class="muted" style="flex:1">${esc(q.lesson||q.topic)}</small>${actions}</div>${b}</div>`;
 }

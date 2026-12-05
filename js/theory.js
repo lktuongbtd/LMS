@@ -115,7 +115,10 @@ ${B('ex','Ví dụ','Theo sơ đồ cây: $P(B)=0{,}6\\cdot0{,}7+0{,}4\\cdot0{,}
 {s:'cn',g:12,t:'Kĩ thuật điện',h:`${B('f','Công thức','$P=UI$; $A=Pt$ (kWh); đoạn mạch nối tiếp $R=R_1+R_2$; song song $\\dfrac1R=\\dfrac1{R_1}+\\dfrac1{R_2}$; định luật Ohm $I=\\dfrac UR$.')}[[@mach r=R1,R2; kieu=song]]${B('note','An toàn điện','Dùng aptomat, dây nối đất; không chạm tay ướt vào thiết bị; ngắt điện trước khi sửa chữa.')}`},
 {s:'cn',g:12,t:'Kĩ thuật điện tử',h:`${B('def','Linh kiện','Điện trở (hạn chế dòng), tụ điện (ngăn một chiều, cho xoay chiều qua), cuộn cảm, diode (dẫn một chiều), transistor (khuếch đại, đóng cắt), IC (mạch tích hợp).')}`}
 ];
-function theoryList(){ const al=x=>{ const t=(typeof TOPIC_ALIAS!=='undefined'&&(TOPIC_ALIAS[x.s]||{})[x.t])||x.t; return t===x.t?x:{...x,t,t0:x.t}; }; const custom=DB.all('theory'); const map=new Map(THEORY_SEED.map(x=>al({...x,seed:true})).map(x=>[x.s+'|'+x.g+'|'+x.t,x])); custom.map(al).forEach(x=>map.set(x.s+'|'+x.g+'|'+x.t,x)); return [...map.values()].filter(x=>!x.hidden&&x.t); }
+function theoryList(){ const al=x=>{ const t=(typeof TOPIC_ALIAS!=='undefined'&&(TOPIC_ALIAS[x.s]||{})[x.t])||x.t; return t===x.t?x:{...x,t,t0:x.t}; }; const custom=DB.all('theory'); const map=new Map(THEORY_SEED.map(x=>al({...x,seed:true})).map(x=>[x.s+'|'+x.g+'|'+x.t,x])); custom.map(al).forEach(x=>map.set(x.s+'|'+x.g+'|'+x.t,x));
+  if(typeof GEN!=='undefined'&&typeof CURRIC!=='undefined') for(const sj in CURRIC){ if(sj==='toan') continue; for(const g in CURRIC[sj]) CURRIC[sj][g].forEach((ch,ci)=>{ const k=sj+'|'+g+'|'+ch.n; const h=GEN.theoryFor(sj,+g,ci); if(!h) return;
+      const ex=map.get(k); if(ex){ if(!ex.genAdded&&ex.seed) map.set(k,{...ex,h:ex.h+'<div class="th-box note"><b>Bổ sung – kiến thức cần nhớ</b></div>'+h,genAdded:true}); } else map.set(k,{s:sj,g:+g,t:ch.n,h:(ch.b.length?'<div class="th-box def"><b>Các bài trong chương</b><ul>'+ch.b.map(b=>'<li>'+b+'</li>').join('')+'</ul></div>':'')+h,seed:true,auto:true}); }); }
+  return [...map.values()].filter(x=>!x.hidden&&x.t); }
 function theoryHtml(h){ return String(h||'').replace(/\[\[(@[^\]]+)\]\]/g,(_,spec)=>`<div class="th-fig">${Fig.render(spec)}</div>`); }
 const ThState={s:'toan',g:12,t:''};
 Router.add('theory',(el,[key])=>{
@@ -123,13 +126,13 @@ Router.add('theory',(el,[key])=>{
   const subs=Object.keys(SUBJECTS).filter(k=>all.some(x=>x.s===k));
   if(!subs.includes(S.s)) S.s=subs[0]; const grades=[...new Set(all.filter(x=>x.s===S.s).map(x=>x.g))].sort(); if(!grades.includes(+S.g)) S.g=grades[grades.length-1];
   const topics=all.filter(x=>x.s===S.s&&+x.g===+S.g); if(!topics.some(x=>x.t===S.t)) S.t=(topics[0]||{}).t; const cur=topics.find(x=>x.t===S.t);
-  const done=new Set((DB.data.settings.thDone||{})[me().id]||[]); const sub=SUBJECTS[S.s]||{};
+  const done=new Set((DB.data.settings.thDone||{})[me().id]||[]); const sub=SUBJECTS[S.s]||{}; window.PAGE_SJ=S.s;
   el.innerHTML=head('Ôn lý thuyết','Tóm tắt kiến thức trọng tâm theo chương trình GDPT 2018 (bộ sách Kết nối tri thức với cuộc sống) – kèm luyện tập nhanh theo chủ đề',!Auth.is('student')?`<button class="btn" data-act="new">➕ Thêm chủ đề lý thuyết</button>`:'')+
-  `<div class="pill-list" style="margin-bottom:12px">${subs.map(k=>`<button class="btn sm ${k===S.s?'pri':''}" data-s="${k}">${SUBJECTS[k].icon} ${SUBJECTS[k].name}</button>`).join('')}</div>
+  `<div class="pill-list" style="margin-bottom:12px">${subs.map(k=>`<button class="btn sm sjchip ${k===S.s?'on':''}" style="--sj:${sjColor(k)}" data-s="${k}">${SUBJECTS[k].icon} ${SUBJECTS[k].name}</button>`).join('')}</div>
   <div class="grid th-wrap" style="grid-template-columns:280px 1fr">
    <div class="card" style="padding:10px"><div class="tabs" style="margin-bottom:8px">${grades.map(g=>`<button data-g="${g}" class="${+g===+S.g?'on':''}">Lớp ${g}</button>`).join('')}</div>
      ${topics.map((x,i)=>`<a class="th-item ${x.t===S.t?'on':''}" data-t="${esc(x.t)}"><span class="th-no" style="background:${sub.color}">${i+1}</span><span class="grow">${esc(x.t)}</span>${done.has(x.s+'|'+x.g+'|'+x.t)?'✅':''}</a>`).join('')||emptyBox('Chưa có nội dung')}</div>
-   <div>${cur?`<div class="card th-card"><div class="th-head" style="background:linear-gradient(135deg,${sub.color},#7c3aed)"><small>${sub.icon} ${sub.name} ${S.g}</small><h2>${esc(cur.t)}</h2></div>
+   <div>${cur?`<div class="card th-card"><div class="th-head" style="background:linear-gradient(135deg,${sub.color},color-mix(in srgb,${sub.color} 55%,#f59e0b))"><small>${sub.icon} ${sub.name} ${S.g}</small><h2>${esc(cur.t)}</h2></div>
      <div class="th-body">${theoryHtml(cur.h)}</div>
      <div class="row" style="padding:14px 18px;border-top:1px solid var(--line)"><button class="btn pri" data-act="practice">🎯 Luyện tập chủ đề này</button><button class="btn" data-act="done">${done.has(cur.s+'|'+cur.g+'|'+cur.t)?'✅ Đã ôn':'☑️ Đánh dấu đã ôn'}</button><button class="btn" data-act="print">🖨 In / PDF</button><span class="grow"></span>${!Auth.is('student')?`<button class="btn sm" data-act="edit">✏️ Sửa nội dung</button>`:''}</div></div>`:emptyBox('Chọn một chủ đề')}</div></div>`;
   renderMath(el);
@@ -163,8 +166,8 @@ Router.add('practice',el=>{
   const info=()=>{ $('#pInfo',el).textContent=`Ngân hàng có ${pool().length} câu phù hợp (trắc nghiệm, Đúng/Sai, trả lời ngắn).`; };
   const re=()=>{ $('#pT',el).innerHTML=opts(topicsOf(P.subject,P.grade),'','— Tất cả chủ đề —'); P.topic=''; info(); };
   $('#pS',el).onchange=e=>{P.subject=e.target.value;re();}; $('#pG',el).onchange=e=>{P.grade=+e.target.value;re();}; $('#pL',el).onchange=e=>{P.level=e.target.value;info();}; $('#pN',el).onchange=e=>{P.n=+e.target.value;}; $('#pT',el).onchange=e=>{P.topic=e.target.value;info();}; info();
-  $('#pGo',el).onclick=()=>{ const qs=shuffle(pool()).slice(0,P.n); if(!qs.length) return toast('Chưa có câu hỏi phù hợp','bad');
-    const seed='pr'+Date.now(); const items=qs.map(q=>Param.instantiate(q,seed)); let i=0, earned=0; const res=[];
+  $('#pGo',el).onclick=()=>{ const base=pool(); const ext=[]; base.forEach(q=>{ ext.push(q); if(Param.has(q)) for(let r=0;r<3;r++) ext.push({...q,_rep:r}); }); const qs=shuffle(ext).slice(0,P.n); if(!qs.length) return toast('Chưa có câu hỏi phù hợp','bad');
+    const seed='pr'+Date.now(); const items=qs.map((q,i)=>Param.instantiate(q,seed+'-'+i+'-'+(q._rep||0))); let i=0, earned=0; const res=[];
     const show=()=>{ const area=$('#pArea',el); if(i>=items.length){ const sc=Math.round(earned/items.length*1000)/100; const lg=DB.data.settings.pracLog=DB.data.settings.pracLog||{}; (lg[me().id]=lg[me().id]||[]).push({s:P.subject,g:P.grade,t:P.topic,score:sc,at:Date.now()}); DB.save();
         area.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">${sc>=8?'🏆':sc>=5?'👍':'💪'}</div><h2>Kết quả: ${fmtNum(sc)} / 10</h2><p class="muted">${res.filter(Boolean).length}/${items.length} câu đúng hoàn toàn</p><div class="row" style="justify-content:center"><button class="btn pri" id="pAgain">🔁 Luyện đề khác</button><a class="btn" href="#/theory">📘 Ôn lại lý thuyết</a></div></div>`; $('#pAgain',el).onclick=()=>$('#pGo',el).click(); area.scrollIntoView({behavior:'smooth'}); return; }
       const q=items[i]; let ans=q.type==='tf'?[null,null,null,null]:null;

@@ -228,7 +228,7 @@ table.nb td{border:0!important;padding:3px 14px 3px 0;width:50%;vertical-align:t
 .tree summary.ch{font-weight:500}
 .tree .tr-b{margin-left:22px;font-weight:400;color:#334155}
 .tree summary:hover,.tree .tr-b:hover,.tree .tr-all:hover{background:#eef2ff}
-.tree .on{background:#4f46e5!important;color:#fff!important}.tree .on em{background:rgba(255,255,255,.25);color:#fff}
+.tree .on{background:var(--pri);color:#fff}.tree .on em{background:rgba(255,255,255,.25);color:#fff}
 .tree em{margin-left:auto;font-style:normal;font-size:11px;background:#f1f5f9;color:#475569;border-radius:999px;padding:1px 7px;flex:none}
 .crumb{margin:0 0 10px;color:#4338ca;font-weight:600}
 /* ===== Ma trận 4 khung (v3) ===== */
@@ -246,3 +246,62 @@ table.nb td{border:0!important;padding:3px 14px 3px 0;width:50%;vertical-align:t
 .mxf td{white-space:nowrap}.mxf td.mx-row-l{white-space:normal;text-align:left!important;min-width:170px}
 .mxf .pk{display:inline-block;vertical-align:middle}
 .paper .solbox{border-radius:6px}
+
+/* ============ v3.3 – Giao diện mới: bảng màu hài hoà, màu riêng từng môn, chế độ tối ============ */
+:root{
+  --bg:#f3f5fa; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e3e8f1;
+  --pri:#4f46e5; --pri2:#7c3aed; --pri-soft:#eef0ff; --ok:#059669; --ok-soft:#ecfdf5;
+  --side:#0b1437; --side2:#172a63; --r:16px; --sj:var(--pri);
+  --sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
+  --font:"Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+body{background:radial-gradient(1200px 600px at 100% -10%,color-mix(in srgb,var(--sj) 9%,transparent),transparent 60%),var(--bg)}
+.side{background:linear-gradient(180deg,var(--side) 0%,var(--side2) 100%);box-shadow:4px 0 24px rgba(11,20,55,.18)}
+.logo{background:linear-gradient(135deg,#6366f1,#ec4899 60%,#f59e0b);}
+.nav a{border-radius:12px;transition:.15s}
+.nav a.on{background:linear-gradient(90deg,rgba(129,140,248,.30),rgba(129,140,248,.08));box-shadow:inset 3px 0 0 #fbbf24}
+.top{background:color-mix(in srgb,var(--card) 82%,transparent);border-bottom:1px solid var(--line)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--sj),#f59e0b 60%,transparent)}
+.card{border-radius:var(--r);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 2px 4px rgba(15,23,42,.05),0 12px 28px rgba(15,23,42,.08)}
+.page-head h1,.page-head h2{position:relative;padding-left:14px}
+.page-head h1::before,.page-head h2::before{content:"";position:absolute;left:0;top:.15em;bottom:.15em;width:5px;border-radius:4px;background:linear-gradient(180deg,var(--sj),#f59e0b)}
+.btn{border-radius:11px}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 30%,transparent)}
+.badge.sj{background:color-mix(in srgb,var(--sj) 13%,#fff);color:color-mix(in srgb,var(--sj) 85%,#000);border:1px solid color-mix(in srgb,var(--sj) 25%,#fff)}
+.q{border-left:4px solid var(--sj,#cbd5e1);transition:box-shadow .2s}
+.q:hover{box-shadow:0 8px 22px rgba(15,23,42,.07)}
+.opt.right{color:#047857}
+.tree .sjt>summary .dot{width:9px;height:9px;border-radius:50%;background:var(--sj);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--sj) 20%,transparent)}
+.tree .sjt summary:hover,.tree .sjt .tr-b:hover{background:color-mix(in srgb,var(--sj) 9%,#fff)}
+.tree .sjt summary.on,.tree .sjt .tr-b.on{background:linear-gradient(90deg,var(--sj),color-mix(in srgb,var(--sj) 70%,#f59e0b));color:#fff}
+.tree .sjt[open]>summary{color:color-mix(in srgb,var(--sj) 85%,#000)}
+.tabs button.on{color:var(--sj);border-color:var(--sj)}
+.th-box.def{border-color:#4f46e5;background:#f5f6ff}.th-box.f{border-color:#0d9488;background:#f0fdfa}.th-box.note{border-color:#f59e0b;background:#fffbeb}.th-box.ex{border-color:#db2777;background:#fdf2f8}
+.lv-NB{background:#e0f2fe;color:#0369a1}.lv-TH{background:#dcfce7;color:#15803d}.lv-VD{background:#fef3c7;color:#b45309}.lv-VDC{background:#fee2e2;color:#b91c1c}
+.modal{border-radius:20px}.modal-h{background:linear-gradient(90deg,color-mix(in srgb,var(--sj) 8%,#fff),#fff)}
+.stat .ic{box-shadow:inset 0 0 0 1px rgba(15,23,42,.04)}
+::selection{background:color-mix(in srgb,var(--sj) 25%,#fff)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+/* Chế độ tối */
+[data-theme=dark]{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--muted:#94a3b8;--line:#22304d;--pri-soft:#1e2550;--ok-soft:#06281f}
+[data-theme=dark] body{color:var(--ink)}
+[data-theme=dark] .card,[data-theme=dark] .q,[data-theme=dark] .modal,[data-theme=dark] .tbl-wrap,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea,[data-theme=dark] .btn:not(.pri):not(.ok){background:var(--card);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] .tbl th{background:#0f1a30;color:#cbd5e1}[data-theme=dark] .tbl td{border-color:#1b2742}[data-theme=dark] .tbl tr:hover td{background:#14203a}
+[data-theme=dark] .modal-h{background:linear-gradient(90deg,color-mix(in srgb,var(--sj) 18%,#111a2e),#111a2e)}
+[data-theme=dark] label,[data-theme=dark] .tree .tr-b{color:#cbd5e1}
+[data-theme=dark] .th-box{background:#0f1a30!important}[data-theme=dark] .paper{background:#fff;color:#000}
+[data-theme=dark] .badge.sj{background:color-mix(in srgb,var(--sj) 25%,#111a2e);color:#fff;border-color:color-mix(in srgb,var(--sj) 40%,#111a2e)}
+[data-theme=dark] .tree .sjt summary.on,[data-theme=dark] .tree .sjt .tr-b.on{background:linear-gradient(90deg,var(--sj),color-mix(in srgb,var(--sj) 60%,#111a2e));color:#fff}
+[data-theme=dark] .tree .sjt summary:hover,[data-theme=dark] .tree .sjt .tr-b:hover,[data-theme=dark] .tree summary:hover{background:color-mix(in srgb,var(--sj) 18%,#111a2e)}
+[data-theme=dark] .note{background:#0f1a30;color:#cbd5e1}
+[data-theme=dark] .user-chip:hover{background:#14203a}
+[data-theme=dark] .tree em,[data-theme=dark] .badge.gray{background:#1b2742;color:#cbd5e1}
+[data-theme=dark] .badge{background:#1e2550;color:#c7d2fe}
+[data-theme=dark] .lv-NB{background:#0c2a43;color:#7dd3fc}[data-theme=dark] .lv-TH{background:#0b2e1c;color:#86efac}[data-theme=dark] .lv-VD{background:#3a2a07;color:#fcd34d}[data-theme=dark] .lv-VDC{background:#3b1010;color:#fca5a5}
+[data-theme=dark] .opt.right{color:#34d399}
+.tree .sjt summary.on{color:#fff!important}
+.btn.sjchip{border-color:color-mix(in srgb,var(--sj) 30%,#fff)}
+.btn.sjchip:hover{background:color-mix(in srgb,var(--sj) 10%,#fff)}
+.btn.sjchip.on{background:linear-gradient(135deg,var(--sj),color-mix(in srgb,var(--sj) 65%,#f59e0b));color:#fff;border-color:transparent;box-shadow:0 6px 14px color-mix(in srgb,var(--sj) 30%,transparent)}
+[data-theme=dark] .btn.sjchip:not(.on){background:var(--card)}

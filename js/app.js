@@ -25,14 +25,16 @@ const App = {
       <nav class="nav">${nav.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,i,t])=>`<a href="#/${k}" class="${k===page||(page==='lesson'&&k===(role==='student'?'my-lessons':'lessons'))||(page==='result'&&k===(role==='student'?'tasks':'assignments'))?'on':''}"><span class="ic">${i}</span>${t}</a>`).join('')).join('')}</nav>
       <div class="side-foot">© ${new Date().getFullYear()} ${esc(CFG.author)}<br>${esc(CFG.contact)}</div></aside>`}
       <main class="main" style="${exam?'margin-left:0':''}"><header class="top">${exam?`<div class="logo" style="width:34px;height:34px;font-size:11px">LKT</div>`:`<button class="btn ghost menu-btn" id="menuBtn">☰</button>`}<div class="title">${TITLES[page]||''}</div>
-        <span class="sync-dot" id="syncDot"></span><div class="user-chip" id="userChip"><div class="avatar">${esc(Auth.user.name.split(' ').pop().charAt(0))}</div><div><b style="font-size:13px">${esc(Auth.user.name)}</b><small class="muted">${Auth.user.role==='admin'?'Quản trị':Auth.user.role==='teacher'?'Giáo viên':'Học sinh – '+esc(className(Auth.user.classId))}</small></div></div></header>
+        <button class="btn ghost sm" id="themeBtn" title="Đổi giao diện sáng / tối">🌓</button><span class="sync-dot" id="syncDot"></span><div class="user-chip" id="userChip"><div class="avatar">${esc(Auth.user.name.split(' ').pop().charAt(0))}</div><div><b style="font-size:13px">${esc(Auth.user.name)}</b><small class="muted">${Auth.user.role==='admin'?'Quản trị':Auth.user.role==='teacher'?'Giáo viên':'Học sinh – '+esc(className(Auth.user.classId))}</small></div></div></header>
         <div class="content" id="content"></div><div class="foot">${esc(CFG.appName)} · Thiết kế bởi ${esc(CFG.author)} – ${esc(CFG.contact)}</div></main></div>`;
     setSyncDot(Sync.on?true:false);
     const mb=$('#menuBtn'); if(mb) mb.onclick=()=>$('#side').classList.toggle('open');
+    const tb=$('#themeBtn'); if(tb) tb.onclick=()=>{ const d=document.documentElement; const v=d.dataset.theme==='dark'?'light':'dark'; d.dataset.theme=v; try{localStorage.setItem('lkt_theme',v);}catch(e){} };
     const side=$('#side'); if(side) side.addEventListener('click',e=>{ if(e.target.closest('a')) side.classList.remove('open'); });
     $('#userChip').onclick=()=>modal({title:'Tài khoản',body:`<p><b>${esc(Auth.user.name)}</b> (<code>${esc(Auth.user.username)}</code>)</p>`,foot:`${Auth.user.role==='student'?'<a class="btn" href="#/account" data-x>Đổi mật khẩu</a>':'<a class="btn" href="#/settings" data-x>Cài đặt</a>'}<button class="btn bad" id="logoutBtn">Đăng xuất</button>`,onOpen:(m)=>{ $('#logoutBtn',m).onclick=()=>Auth.logout(); }});
     try{ Router.pages[page]($('#content'),params); }catch(e){ console.error(e); $('#content').innerHTML=`<div class="note">Lỗi hiển thị trang: ${esc(e.message)}</div>`; }
     renderMath($('#content'));
+    try{ const sj=window.PAGE_SJ||(/bank/.test(location.hash)&&typeof BankState!=='undefined'&&BankState.subject)||''; document.body.style.setProperty('--sj',sj?sjColor(sj):'var(--pri)'); window.PAGE_SJ=''; }catch(e){}
   },
   loginHtml(){ return `<div class="login"><section class="hero"><div class="row"><div class="logo">LKT</div><b style="font-size:18px">${esc(CFG.appName)}</b></div>
     <div><h1>Hệ thống quản lý học tập<br><span>hiện đại cho trường THPT</span></h1><p>Ngân hàng câu hỏi 11 môn theo cấu trúc đề 2025, ma trận – đặc tả chuẩn, trộn đề, thi online tự chấm, theo dõi tiến độ từng học sinh.</p>
@@ -59,6 +61,7 @@ const App = {
       if(Sync.on&&srv&&!srv.ok&&srv.error!=='Máy chủ chưa có dữ liệu'){
         // máy chủ từ chối: chỉ cho giáo viên dùng dữ liệu trên máy (trường hợp chưa đẩy dữ liệu lên)
         if(!(local&&local.role!=='student'&&Auth.check(local,pw))){
+          if(!['nouser','wrong','wrongpw','locked'].includes(srv.error)) return msg(`⚠ <b>Máy chủ đang gặp lỗi dữ liệu</b> (${esc(String(srv.error).slice(0,140))}). Mật khẩu của bạn không sai – hãy báo quản trị: mở <b>Cài đặt → 🩺 Chẩn đoán</b> trên máy admin để sửa và đẩy lại dữ liệu.`);
           return msg(srv.error==='nouser'||(!local&&srv.error==='wrong')?`Máy chủ không có tài khoản <b>${esc(un)}</b>. Có thể giáo viên vừa tạo tài khoản nhưng <b>chưa đẩy dữ liệu lên máy chủ</b> (Cài đặt → nhập Khoá ghi → Đẩy lên máy chủ), hoặc gõ sai tên đăng nhập.`
             :'Sai mật khẩu. Kiểm tra bàn phím (Caps Lock, gõ tiếng Việt Telex/VNI đang bật) hoặc nhờ giáo viên bấm 🔑 <b>cấp lại mật khẩu</b> rồi đẩy lên máy chủ.'); }
         toast('Máy chủ chưa có dữ liệu mới của máy này – vào Cài đặt bấm “Đẩy lên máy chủ”','bad');
