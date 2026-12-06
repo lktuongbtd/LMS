@@ -66,7 +66,7 @@ const Auth = {
 
 /* ---------------- Đồng bộ Google Apps Script ---------------- */
 const Sync = {
-  get url(){ return (DB.data.settings.apiUrl||CFG.apiUrl||'').trim(); },
+  get url(){ return (CFG.apiUrl||DB.data.settings.apiUrl||'').trim(); }, /* config.js luôn được ưu tiên: đổi link chỉ cần sửa config.js */
   get on(){ return !!this.url; },
   dirty:false, timer:null, busy:false,
   warned:0,

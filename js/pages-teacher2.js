@@ -365,7 +365,7 @@ Router.add('settings',el=>{
    <div class="card"><h3>🏫 Thông tin chung</h3><div class="field"><label>Tên trường (in trên đề)</label><input type="text" id="stSchool" value="${esc(st.schoolName||CFG.schoolName)}"></div><button class="btn pri" data-act="saveInfo">Lưu</button>
      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>🔑 Đổi mật khẩu của tôi</h3>${pwForm()}</div>
    <div class="card"><h3>☁️ Đồng bộ đám mây (Google Apps Script)</h3><p class="muted">Để học sinh làm bài trên điện thoại/máy ở nhà và giáo viên nhận bài, cần một máy chủ miễn phí bằng Google Apps Script (file <code>gas/Code.gs</code>, hướng dẫn trong README).</p>
-     <div class="field"><label>URL Web App ${CFG.apiUrl?'<span class="badge ok">đã cấu hình trong config.js</span>':''}</label><input type="url" id="stUrl" value="${esc(st.apiUrl||CFG.apiUrl||'')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+     <div class="field"><label>URL Web App ${CFG.apiUrl?'<span class="badge ok">đã cấu hình trong config.js</span>':''}</label><input type="url" id="stUrl" value="${esc(CFG.apiUrl||st.apiUrl||'')}"${CFG.apiUrl?' readonly title="Đổi link: sửa dòng apiUrl trong config.js"':''} placeholder="https://script.google.com/macros/s/.../exec"></div>
      <div class="field"><label>Khoá ghi (WRITE_KEY trong Code.gs – chỉ giáo viên biết)</label><input type="password" id="stKey" value="${esc(st.writeKey||'')}"></div>
      <div class="row"><button class="btn" data-act="saveSync">Lưu</button><button class="btn" data-act="test">Kiểm tra kết nối</button><button class="btn" data-act="diag">🩺 Chẩn đoán & sửa</button><button class="btn" data-act="pull">⬇ Tải từ máy chủ</button><button class="btn pri" data-act="push">⬆ Đẩy lên máy chủ</button></div>
      <div id="stMsg" style="margin-top:10px"></div></div>
@@ -381,7 +381,7 @@ Router.add('settings',el=>{
     if(a==='pvHdr'){ const p=$('#shPrev',el); p.style.display='block'; p.innerHTML=Exam.headerHtml({subject:'toan',grade:12,duration:90},null,{...Exam.defaultHeader(),...readHeader(el,'sh')},22); }
     if(a==='saveInfo'){ st.schoolName=$('#stSchool',el).value.trim(); DB.save(); Sync.markDirty('settings'); toast('Đã lưu','ok'); }
     if(a==='diag'){ st.apiUrl=$('#stUrl',el).value.trim(); st.writeKey=$('#stKey',el).value.trim(); $('#stKey',el).value=st.writeKey; DB.save(); return syncDiag($('#stMsg',el)); }
-    if(a==='saveSync'||a==='test'||a==='pull'||a==='push'){ st.apiUrl=$('#stUrl',el).value.trim(); st.writeKey=$('#stKey',el).value; DB.save(); setSyncDot(false); }
+    if(a==='saveSync'||a==='test'||a==='pull'||a==='push'){ st.apiUrl=CFG.apiUrl||$('#stUrl',el).value.trim(); st.writeKey=$('#stKey',el).value; DB.save(); setSyncDot(false); }
     try{
       if(a==='test'){ const r=await Sync.call('ping',{},'GET'); msg(r.ok?`✅ Kết nối thành công. Máy chủ: ${esc(r.app||'')} – ${esc(r.time||'')}`:'❌ '+esc(r.error),r.ok); }
       if(a==='pull'){ await Sync.pull(true); msg('✅ Đã tải dữ liệu từ máy chủ',true); }
@@ -400,7 +400,7 @@ function bindPwForm(el){ const b=$('#pwGo',el); if(!b) return; b.onclick=()=>{ c
 async function syncDiag(box){
   const rows=[]; const show=()=>{ box.innerHTML=`<div class="card" style="padding:12px;background:#f8fafc">${rows.map(r=>`<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0">${r.ok===true?'✅':r.ok===false?'❌':'⏳'} <b>${r.t}</b>${r.m?`<br><small>${r.m}</small>`:''}</div>`).join('')}</div>`; };
   const step=(t)=>{ const r={t,ok:null,m:''}; rows.push(r); show(); return r; };
-  const url=(DB.data.settings.apiUrl||CFG.apiUrl||'').trim(), key=(DB.data.settings.writeKey||'').trim();
+  const url=(CFG.apiUrl||DB.data.settings.apiUrl||'').trim(), key=(DB.data.settings.writeKey||'').trim();
   let r=step('1. Đường link Web App');
   if(!url){ r.ok=false; r.m='Chưa có. Trong Apps Script chạy hàm <b>kiemTra</b> → dòng “🔗 URL Web App” → chép dán vào ô URL ở trên.'; return show(); }
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){ r.ok=false; r.m=/\/dev$/.test(url)?'Đây là link thử nghiệm (/dev). Cần link kết thúc bằng <b>/exec</b> (chạy hàm kiemTra để lấy).':'Link chưa đúng dạng <code>https://script.google.com/macros/s/…/exec</code>. Chạy hàm <b>kiemTra</b> trong Apps Script để lấy đúng link.'; return show(); }
