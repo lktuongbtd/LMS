@@ -410,7 +410,7 @@ async function syncDiag(box){
   catch(e){ r.ok=false; r.m='Không gọi được máy chủ ('+esc(e.message)+'). Kiểm tra mạng; đường link có thể của bản triển khai đã xoá – chạy hàm <b>kiemTra</b> lấy link mới.'; return show(); }
   r.ok=true; show();
   r=step('3. Máy chủ đang chạy code mới');
-  if(!ping.version){ r.ok=false; r.m='Link đang chạy <b>code cũ</b>. Trong Apps Script: Triển khai → Quản lý bản triển khai → ✏️ → Phiên bản: <b>Phiên bản mới</b> → Triển khai. Rồi bấm lại nút Chẩn đoán.'; return show(); }
+  if(!ping.version||parseFloat(ping.version)<3.1){ r.ok=false; r.m='Link đang chạy <b>code cũ</b>'+(ping.version?' (phiên bản '+esc(ping.version)+', cần 3.1 trở lên)':'')+'. Dữ liệu trên máy chủ đã ở định dạng mới nên học sinh sẽ gặp lỗi “LKTv3… is not valid JSON”. Trong Apps Script: Triển khai → Quản lý bản triển khai → ✏️ → Phiên bản: <b>Phiên bản mới</b> → Triển khai. Rồi bấm lại nút Chẩn đoán.'; return show(); }
   r.ok=true; r.m='Phiên bản máy chủ '+esc(ping.version)+(ping.hasDb?` · đang có ${ping.size} ký tự dữ liệu`:' · chưa có dữ liệu'); show();
   r=step('4. Khoá ghi');
   if(!key){ r.ok=false; r.m='Chưa nhập. Chạy hàm <b>kiemTra</b> → dòng “🔑 Khoá ghi” → gõ y hệt vào ô Khoá ghi ở trên.'; return show(); }

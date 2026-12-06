@@ -61,6 +61,7 @@ const App = {
       if(Sync.on&&srv&&!srv.ok&&srv.error!=='Máy chủ chưa có dữ liệu'){
         // máy chủ từ chối: chỉ cho giáo viên dùng dữ liệu trên máy (trường hợp chưa đẩy dữ liệu lên)
         if(!(local&&local.role!=='student'&&Auth.check(local,pw))){
+          if(/LKTv3|Unexpected token/.test(String(srv.error))) return msg(`⚠ <b>Máy chủ đang chạy Code.gs phiên bản cũ</b> nên không đọc được dữ liệu mới. Mật khẩu của bạn không sai – báo quản trị: trong Apps Script chọn <b>Triển khai → Quản lý bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai</b> (giữ nguyên đường link).`);
           if(!['nouser','wrong','wrongpw','locked'].includes(srv.error)) return msg(`⚠ <b>Máy chủ đang gặp lỗi dữ liệu</b> (${esc(String(srv.error).slice(0,140))}). Mật khẩu của bạn không sai – hãy báo quản trị: mở <b>Cài đặt → 🩺 Chẩn đoán</b> trên máy admin để sửa và đẩy lại dữ liệu.`);
           return msg(srv.error==='nouser'||(!local&&srv.error==='wrong')?`Máy chủ không có tài khoản <b>${esc(un)}</b>. Có thể giáo viên vừa tạo tài khoản nhưng <b>chưa đẩy dữ liệu lên máy chủ</b> (Cài đặt → nhập Khoá ghi → Đẩy lên máy chủ), hoặc gõ sai tên đăng nhập.`
             :'Sai mật khẩu. Kiểm tra bàn phím (Caps Lock, gõ tiếng Việt Telex/VNI đang bật) hoặc nhờ giáo viên bấm 🔑 <b>cấp lại mật khẩu</b> rồi đẩy lên máy chủ.'); }

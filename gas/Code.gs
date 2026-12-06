@@ -13,7 +13,7 @@
  */
 const WRITE_KEY = '2028Btd@TtLMS2029'; // khoá ghi của trường
 const CHUNK = 45000;
-const VERSION = '3.1';
+const VERSION = '3.2';
 
 /* Lấy bảng tính chứa dữ liệu: dùng được cả khi script gắn với Google Sheet lẫn script tạo riêng ở script.google.com
    (khi tạo riêng, lần đầu sẽ tự tạo file Google Sheet "LMS LKT – Dữ liệu" trong Drive và ghi nhớ) */
@@ -43,7 +43,8 @@ function loadDb_() {
   const n = s.getLastRow();
   if (!n) return null;
   const v = s.getRange(1, 1, n, 1).getDisplayValues().map(r => String(r[0]));
-  if (v[0] === 'LKTv3') return v.slice(1).map(x => x.charAt(0) === '~' ? x.slice(1) : x).join('');
+  if (String(v[0]).trim() === 'LKTv3') return v.slice(1).map(x => x.charAt(0) === '~' ? x.slice(1) : x).join('');
+  if (String(v[0]).indexOf('LKTv3~') === 0) return v.map((x, i) => { x = i === 0 ? x.slice(5) : x; return x.charAt(0) === '~' ? x.slice(1) : x; }).join('');
   return repairLegacy_(v); // dữ liệu kiểu cũ
 }
 // Dữ liệu kiểu cũ: Google Sheets có thể đã xoá dấu ' ở đầu một số ô → thử chèn lại để khôi phục.
